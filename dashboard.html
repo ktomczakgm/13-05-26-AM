@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard SMF — Direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Satoshi:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f3;--surface:#fff;--border:rgba(0,0,0,.07);--text:#1a1714;
+  --muted:#6b7280;--light:#b0a99f;
+  --brand:#e8693a;--brand-lt:#fdeee7;
+  --brand-grad:linear-gradient(135deg,#f0835a,#e8563a,#d4423a);
+  --green:#22c55e;--green-lt:#dcfce7;--green-dk:#166534;
+  --red:#ef4444;--red-lt:#fef2f2;
+  --amber:#f59e0b;--amber-lt:#fffbeb;
+  --blue:#3b82f6;--blue-lt:#eff6ff;
+  --font:'Satoshi',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+  --r:12px;--r-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px;}
+
+/* ── TOPBAR ── */
+.top{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50;}
+.top-left{display:flex;align-items:center;gap:12px;}
+.back-btn{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--border);font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .15s;}
+.back-btn:hover{border-color:var(--brand);color:var(--brand);}
+.top-brand{font-size:16px;font-weight:800;letter-spacing:-.3px;}
+.top-right{display:flex;align-items:center;gap:8px;}
+.top-date{font-size:11.5px;color:var(--muted);}
+.top-badge{font-size:10px;font-weight:700;background:var(--brand-lt);color:var(--brand);padding:3px 9px;border-radius:100px;}
+
+/* ── LAYOUT ── */
+.main{max-width:1300px;margin:0 auto;padding:24px 28px 48px;}
+.section-label{font-size:10.5px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.7px;margin:28px 0 14px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.section-label:first-child{margin-top:0;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.mt{margin-top:14px;}
+
+/* ── KPI CARD ── */
+.kpi{background:var(--surface);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.04);position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;}
+.kpi-brand::before{background:var(--brand-grad);}
+.kpi-green::before{background:var(--green);}
+.kpi-red::before{background:var(--red);}
+.kpi-amber::before{background:var(--amber);}
+.kpi-blue::before{background:var(--blue);}
+.kpi-label{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.kpi-value{font-size:36px;font-weight:800;line-height:1;letter-spacing:-1.5px;color:var(--text);}
+.kpi-value.brand{color:var(--brand);}
+.kpi-value.green{color:var(--green);}
+.kpi-value.red{color:var(--red);}
+.kpi-value.amber{color:var(--amber);}
+.kpi-sub{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:100px;display:inline-flex;align-items:center;gap:3px;}
+.tag-red{background:var(--red-lt);color:var(--red);}
+.tag-green{background:var(--green-lt);color:var(--green-dk);}
+.tag-amber{background:var(--amber-lt);color:#92400e;}
+.tag-brand{background:var(--brand-lt);color:var(--brand);}
+.tag-blue{background:var(--blue-lt);color:var(--blue);}
+.pbar{height:4px;background:var(--bg);border-radius:2px;margin-top:8px;overflow:hidden;}
+.pfill{height:100%;border-radius:2px;}
+
+/* ── TABLE CARD ── */
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.04);overflow:hidden;}
+.card-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13.5px;font-weight:700;color:var(--text);}
+.card-hint{font-size:11px;color:var(--muted);}
+.T{width:100%;border-collapse:collapse;font-size:12.5px;}
+.T th{text-align:left;padding:8px 14px;font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);background:var(--bg);}
+.T td{padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.04);vertical-align:middle;}
+.T tr:last-child td{border-bottom:none;}
+.T tr:hover td{background:var(--brand-lt);cursor:pointer;}
+.mono{font-family:var(--mono);font-size:11.5px;}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap;}
+
+/* ── COLLAB BARS ── */
+.cbar-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.cbar-row:last-child{border-bottom:none;}
+.cdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cname{font-size:12.5px;font-weight:500;width:130px;flex-shrink:0;}
+.cbar{flex:1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.cbarfill{height:100%;border-radius:4px;}
+.ch{font-size:11px;font-family:var(--mono);color:var(--muted);width:32px;text-align:right;}
+.cstatus{font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;flex-shrink:0;}
+.s-full{background:var(--red-lt);color:var(--red);}
+.s-busy{background:var(--amber-lt);color:#92400e;}
+.s-ok{background:var(--green-lt);color:var(--green-dk);}
+.s-free{background:var(--blue-lt);color:var(--blue);}
+
+/* ── ALERT ── */
+.alert{border-radius:var(--r-sm);padding:11px 14px;display:flex;align-items:flex-start;gap:9px;font-size:12.5px;margin-bottom:7px;border:1px solid transparent;}
+.alert:last-child{margin-bottom:0;}
+.al-red{background:var(--red-lt);border-color:rgba(239,68,68,.15);color:#991b1b;}
+.al-amber{background:var(--amber-lt);border-color:rgba(245,158,11,.2);color:#92400e;}
+.al-green{background:var(--green-lt);border-color:rgba(34,197,94,.2);color:var(--green-dk);}
+.al-blue{background:var(--blue-lt);border-color:rgba(59,130,246,.2);color:#1e40af;}
+
+/* ── URGENCY LIST ── */
+.urg-item{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(0,0,0,.04);}
+.urg-item:last-child{border-bottom:none;}
+
+/* ── DONUT ── */
+.donut-wrap{display:flex;align-items:center;gap:20px;}
+.donut{position:relative;width:100px;height:100px;flex-shrink:0;}
+.donut svg{transform:rotate(-90deg);}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.donut-val{font-size:22px;font-weight:800;line-height:1;}
+.donut-lab{font-size:9px;color:var(--muted);}
+.dleg{flex:1;display:flex;flex-direction:column;gap:7px;}
+.dli{display:flex;align-items:center;gap:7px;font-size:12px;}
+.dld{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dll{flex:1;color:var(--muted);}
+.dlv{font-weight:700;font-family:var(--mono);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.g4{grid-template-columns:1fr 1fr;}}
+@media(max-width:750px){.g4,.g3,.g2{grid-template-columns:1fr;}.main{padding:14px 12px;}.top{padding:0 14px;}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-left">
+    <a href="index.html" class="back-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+      Planning
+    </a>
+    <span class="top-brand">SMF Métallerie · Direction</span>
+  </div>
+  <div class="top-right">
+    <span class="top-date" id="dashDate"></span>
+    <span class="top-badge">Super Admin</span>
+  </div>
+</header>
+
+<main class="main" id="dashMain">
+  <!-- Rempli dynamiquement -->
+</main>
+
+<script src="data.js"></script>
+<script>
+const today = new Date();
+document.getElementById('dashDate').textContent = today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// ─── CALCULS ───
+const C = CHANTIERS;
+const total  = C.length;
+const enCours   = C.filter(c=>['En cours de fabrication','En zone tôlerie','En attente du contrôle'].includes(c.statut)).length;
+const aplanif   = C.filter(c=>c.en_attente_planning && !c._iaScheduled).length;
+const urgent    = C.filter(c=>c.urgence==='urgent' && !c.planifie_le).length;
+
+function daysUntil(ds){if(!ds)return null;const d=new Date(ds);d.setHours(0,0,0,0);const t=new Date(today);t.setHours(0,0,0,0);return Math.ceil((d-t)/86400000);}
+function fmt(ds){if(!ds)return'—';const d=new Date(ds);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();}
+function fmtS(ds){if(!ds)return'—';const d=new Date(ds);return d.getDate()+'/'+(d.getMonth()+1);}
+
+const retard   = C.filter(c=>{const d=daysUntil(c.date_livraison);return d!==null&&d<0;});
+const livSem   = C.filter(c=>{const d=daysUntil(c.date_livraison);return d!==null&&d>=0&&d<=7;});
+const totalCA  = C.reduce((s,c)=>s+(parseFloat(c.montant)||0),0);
+const totalMat = C.reduce((s,c)=>s+(parseFloat(c.cout_matiere)||0),0);
+const totalTrait=C.reduce((s,c)=>s+(parseFloat(c.cout_traitement)||0),0);
+const totalLogi= C.reduce((s,c)=>s+(parseFloat(c.cout_logistique)||0),0);
+const margeEst = totalCA - totalMat - totalTrait - totalLogi;
+const margePct = totalCA>0?Math.round(margeEst/totalCA*100):0;
+function euro(n){return n===0?'—':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);}
+
+// Charge collabs (hebdo) — simulation charge par # dossiers actifs assignés
+const collabLoad = COLLABORATEURS.map(co=>{
+  const evs = PLANNING_EVENTS.filter(ev=>ev.collaborateur_id===co.id);
+  // Count days planned this week
+  const weekStart = new Date(today); weekStart.setDate(today.getDate()-today.getDay()+1); weekStart.setHours(0,0,0,0);
+  const weekEnd   = new Date(weekStart); weekEnd.setDate(weekStart.getDate()+4);
+  const thisWeekEvs = evs.filter(ev=>{
+    const ds=new Date(ev.date_start),de=new Date(ev.date_end);
+    return ds<=weekEnd && de>=weekStart;
+  });
+  const days = thisWeekEvs.reduce((s,ev)=>{
+    const ds=new Date(Math.max(new Date(ev.date_start),weekStart));
+    const de=new Date(Math.min(new Date(ev.date_end),weekEnd));
+    return s+Math.max(0,Math.ceil((de-ds)/86400000)+1);
+  },0);
+  const h = Math.min(days*7.8, 39);
+  return{...co, h:Math.round(h), evCount:evs.length};
+}).sort((a,b)=>b.h-a.h);
+
+const m = document.getElementById('dashMain');
+
+m.innerHTML = `
+<!-- ── LIGNE 1 : KPIs Production ── -->
+<div class="section-label">Production · Atelier</div>
+<div class="g4">
+  <div class="kpi kpi-brand">
+    <div class="kpi-label">Dossiers actifs</div>
+    <div class="kpi-value brand">${total||'—'}</div>
+    <div class="kpi-sub">${enCours} en fabrication</div>
+  </div>
+  <div class="kpi kpi-red">
+    <div class="kpi-label">Urgents non planifiés</div>
+    <div class="kpi-value ${urgent>0?'red':'green'}">${urgent||'0'}</div>
+    <div class="kpi-sub">${urgent>0?`<span class="tag tag-red">⚠ Action requise</span>`:'<span class="tag tag-green">✓ RAS</span>'}</div>
+  </div>
+  <div class="kpi kpi-amber">
+    <div class="kpi-label">Livraisons cette semaine</div>
+    <div class="kpi-value ${retard.length>0?'red':'amber'}">${livSem.length||'0'}</div>
+    <div class="kpi-sub">${retard.length>0?`<span class="tag tag-red">${retard.length} en retard</span>`:'<span class="tag tag-green">Délais respectés</span>'}</div>
+  </div>
+  <div class="kpi kpi-blue">
+    <div class="kpi-label">File IA (à planifier)</div>
+    <div class="kpi-value">${aplanif||'0'}</div>
+    <div class="kpi-sub">en attente de planification</div>
+  </div>
+</div>
+
+<!-- ── LIGNE 2 : KPIs Finance ── -->
+<div class="section-label mt">Finance · Chiffres clés</div>
+<div class="g4">
+  <div class="kpi kpi-green">
+    <div class="kpi-label">CA total dossiers</div>
+    <div class="kpi-value green" style="font-size:26px">${euro(totalCA)}</div>
+    <div class="kpi-sub">${total} dossiers</div>
+  </div>
+  <div class="kpi kpi-brand">
+    <div class="kpi-label">Marge brute estimée</div>
+    <div class="kpi-value brand" style="font-size:26px">${euro(margeEst)}</div>
+    <div class="kpi-sub"><span class="tag ${margePct>=20?'tag-green':margePct>=10?'tag-amber':'tag-red'}">${margePct}%</span></div>
+    <div class="pbar"><div class="pfill" style="width:${Math.min(margePct*2,100)}%;background:var(--brand)"></div></div>
+  </div>
+  <div class="kpi kpi-amber">
+    <div class="kpi-label">Coût matières</div>
+    <div class="kpi-value amber" style="font-size:26px">${euro(totalMat)}</div>
+    <div class="kpi-sub">${totalCA>0?Math.round(totalMat/totalCA*100):0}% du CA</div>
+  </div>
+  <div class="kpi kpi-red">
+    <div class="kpi-label">Coût traitements</div>
+    <div class="kpi-value" style="font-size:26px">${euro(totalTrait)}</div>
+    <div class="kpi-sub">${totalCA>0?Math.round(totalTrait/totalCA*100):0}% du CA</div>
+  </div>
+</div>
+
+<!-- ── LIGNE 3 : Retards + Charge ── -->
+<div class="g2 mt">
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">⚠ Dossiers en retard</span>
+      <span class="card-hint">${retard.length} dossier${retard.length>1?'s':''}</span>
+    </div>
+    ${retard.length===0
+      ? `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">✅ Aucun retard</div>`
+      : `<table class="T"><thead><tr><th>Dossier</th><th>Urgence</th><th>Retard</th><th>Statut</th></tr></thead><tbody>
+        ${retard.map(c=>{const d=daysUntil(c.date_livraison);const uc={urgent:'#fca5a5',haute:'#fde68a',normale:'#bbf7d0'}[c.urgence]||'#e5e7eb';
+        return`<tr><td><b class="mono">#${c.id}</b><span style="display:block;font-size:11px;color:var(--muted)">${(c.reference||'').slice(0,24)}</span></td>
+        <td><span class="pill" style="background:${uc};color:var(--text)">${c.urgence}</span></td>
+        <td><span class="tag tag-red">${Math.abs(d)}j</span></td>
+        <td style="font-size:11.5px;color:var(--muted)">${(c.statut||'').slice(0,18)}</td></tr>`;}).join('')}
+      </tbody></table>`}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">👷 Charge atelier · semaine</span>
+      <span class="card-hint">Heures planifiées (base 39h)</span>
+    </div>
+    <div style="padding:14px 16px">
+      ${collabLoad.slice(0,8).map(co=>{
+        const pct=Math.min(co.h/39*100,100);
+        const sc=co.h>=39?'s-full':co.h>=28?'s-busy':co.h>=10?'s-ok':'s-free';
+        const sl=co.h>=39?'Complet':co.h>=28?'Chargé':co.h>=10?'Normal':'Dispo';
+        return`<div class="cbar-row">
+          <div class="cdot" style="background:${co.color}"></div>
+          <div class="cname">${co.nom.split(' ')[0]}</div>
+          <div class="cbar"><div class="cbarfill" style="width:${pct}%;background:${co.color}"></div></div>
+          <div class="ch">${co.h}h</div>
+          <div class="cstatus ${sc}">${sl}</div>
+        </div>`;}).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- ── LIGNE 4 : Urgents + Livraisons semaine ── -->
+<div class="g2 mt">
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">🔴 Urgents non planifiés</span>
+      <span class="card-hint">${C.filter(c=>c.urgence==='urgent'&&!c.planifie_le).length} dossier${C.filter(c=>c.urgence==='urgent'&&!c.planifie_le).length>1?'s':''}</span>
+    </div>
+    ${C.filter(c=>c.urgence==='urgent'&&!c.planifie_le).length===0
+      ?`<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">✅ Tous les urgents sont planifiés</div>`
+      :`<table class="T"><thead><tr><th>Dossier</th><th>Client</th><th>Livraison</th></tr></thead><tbody>
+      ${C.filter(c=>c.urgence==='urgent'&&!c.planifie_le).map(c=>{
+        const d=daysUntil(c.date_livraison);
+        return`<tr><td><b class="mono">#${c.id}</b><span style="display:block;font-size:11px;color:var(--muted)">${(c.reference||'').slice(0,24)}</span></td>
+        <td style="font-size:12px;color:var(--muted)">${c.client||'—'}</td>
+        <td><span style="font-weight:700;color:${d!==null&&d<0?'var(--red)':d!==null&&d<=3?'var(--amber)':'var(--text)'}">${fmtS(c.date_livraison)}${d!==null?`<span style="font-size:10px;color:var(--muted)"> (${d<0?d:'+'+d}j)</span>`:''}</span></td>
+        </tr>`;}).join('')}
+      </tbody></table>`}
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">📅 Livraisons 7 jours</span>
+      <span class="card-hint">${livSem.length} dossier${livSem.length>1?'s':''}</span>
+    </div>
+    ${livSem.length===0
+      ?`<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">Aucune livraison cette semaine</div>`
+      :`<table class="T"><thead><tr><th>Dossier</th><th>Livraison</th><th>Statut</th></tr></thead><tbody>
+      ${livSem.sort((a,b)=>new Date(a.date_livraison)-new Date(b.date_livraison)).map(c=>{
+        const d=daysUntil(c.date_livraison);
+        return`<tr><td><b class="mono">#${c.id}</b><span style="display:block;font-size:11px;color:var(--muted)">${(c.reference||'').slice(0,22)}</span></td>
+        <td><b style="color:${d===0?'var(--red)':d<=2?'var(--amber)':'var(--green)'}">${fmtS(c.date_livraison)}</b><span style="font-size:10px;color:var(--muted)"> J${d===0?'':'+'+d}</span></td>
+        <td><span style="font-size:11px;color:var(--muted)">${(c.statut||'').slice(0,16)}</span></td>
+        </tr>`;}).join('')}
+      </tbody></table>`}
+  </div>
+</div>
+
+<!-- ── LIGNE 5 : Répartition urgences + statuts ── -->
+<div class="g2 mt">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Répartition par urgence</span></div>
+    <div style="padding:18px">
+      ${(()=>{
+        const tt=total||1;
+        const u=C.filter(c=>c.urgence==='urgent').length;
+        const h=C.filter(c=>c.urgence==='haute').length;
+        const n=C.filter(c=>c.urgence==='normale').length;
+        const R=46,CIRC=2*Math.PI*R;
+        const uP=u/tt*100,hP=h/tt*100,nP=n/tt*100;
+        function arc(p,o){return`stroke-dasharray:${p/100*CIRC} ${CIRC};stroke-dashoffset:${-o}`;}
+        return`<div class="donut-wrap">
+          <div class="donut"><svg width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="#f0f4f8" stroke-width="12"/>
+            <circle cx="50" cy="50" r="${R}" fill="none" stroke="#ef4444" stroke-width="12" style="${arc(uP,0)}"/>
+            <circle cx="50" cy="50" r="${R}" fill="none" stroke="#f59e0b" stroke-width="12" style="${arc(hP,uP/100*CIRC)}"/>
+            <circle cx="50" cy="50" r="${R}" fill="none" stroke="#22c55e" stroke-width="12" style="${arc(nP,(uP+hP)/100*CIRC)}"/>
+          </svg><div class="donut-center"><div class="donut-val">${tt}</div><div class="donut-lab">dossiers</div></div></div>
+          <div class="dleg">
+            <div class="dli"><div class="dld" style="background:#ef4444"></div><span class="dll">🔴 Urgent</span><span class="dlv">${u}</span></div>
+            <div class="dli"><div class="dld" style="background:#f59e0b"></div><span class="dll">🟠 Haute</span><span class="dlv">${h}</span></div>
+            <div class="dli"><div class="dld" style="background:#22c55e"></div><span class="dll">🟢 Normale</span><span class="dlv">${n}</span></div>
+          </div></div>`;})()}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="card-title">Répartition par statut</span></div>
+    <div style="padding:14px 18px">
+      ${(()=>{
+        const sm={};C.forEach(c=>{sm[c.statut]=(sm[c.statut]||0)+1;});
+        const sc={'En zone tôlerie':'#0891b2','Départ Laquage Promerac':'#f59e0b','Planifié':'#3b82f6','En cours de fabrication':'#d97706','En attente du contrôle':'#7c3aed',"A l'étude":'#9ca3af','Terminé':'#6b7280'};
+        return Object.entries(sm).sort((a,b)=>b[1]-a[1]).map(([st,n])=>`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+            <span style="font-size:12.5px;color:var(--muted);flex:1">${st}</span>
+            <div style="width:100px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden">
+              <div style="width:${total>0?Math.round(n/total*100):0}%;height:100%;border-radius:3px;background:${sc[st]||'#9ca3af'}"></div>
+            </div>
+            <b class="mono" style="width:20px;text-align:right">${n}</b>
+          </div>`).join('');})()}
+    </div>
+  </div>
+</div>`;
+</script>
+</body>
+</html>
